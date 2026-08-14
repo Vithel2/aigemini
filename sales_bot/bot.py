@@ -117,8 +117,9 @@ def add_to_cart_handler(call):
 
 # Cart Handlers
 @bot.message_handler(func=lambda msg: msg.text == "🛒 Корзина")
-def show_cart(message):
-    cart_items = db.get_cart(message.from_user.id)
+def show_cart(message, user_id=None):
+    target_user_id = user_id if user_id is not None else message.from_user.id
+    cart_items = db.get_cart(target_user_id)
     if not cart_items:
         bot.send_message(message.chat.id, "Ваша корзина пуста. Начните добавлять товары из каталога! 📦")
         return
@@ -153,7 +154,7 @@ def delete_from_cart_handler(call):
     if not cart_items:
         bot.edit_message_text("Ваша корзина пуста.", call.message.chat.id, call.message.message_id)
         return
-    show_cart(call.message)
+    show_cart(call.message, user_id=call.from_user.id)
 
 @bot.callback_query_handler(func=lambda call: call.data == "clear_cart")
 def clear_cart_handler(call):
